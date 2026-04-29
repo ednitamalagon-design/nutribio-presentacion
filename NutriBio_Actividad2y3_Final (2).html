@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutri-Bio | Proyecto de Vida Emprendedor — Cortes 2 & 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:#2d6a4f; --verde-claro:#52b788; --verde-menta:#b7e4c7;
+    --crema:#fefae0; --tierra:#a07850; --mostaza:#dda15e;
+    --oscuro:#1a1a2e; --blanco:#ffffff; --gris:#f4f1eb;
+    --purpura:#6c3fc5; --purpura-claro:#9b72e8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--oscuro);color:var(--blanco);overflow:hidden;height:100vh;width:100vw;}
+
+  /* NAV */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:12px 36px;background:rgba(26,26,46,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(82,183,136,0.2);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:1rem;color:var(--verde-claro);letter-spacing:2px;}
+  .nav-center{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.25);cursor:pointer;transition:all .3s;}
+  .dot.active{background:var(--verde-claro);transform:scale(1.5);}
+  .dot.corte3{background:rgba(156,114,232,0.4);}
+  .dot.corte3.active{background:var(--purpura-claro);}
+  .nav-arrows{display:flex;gap:10px;}
+  .arrow-btn{background:rgba(82,183,136,0.12);border:1px solid rgba(82,183,136,0.35);color:var(--verde-claro);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all .3s;display:flex;align-items:center;justify-content:center;}
+  .arrow-btn:hover{background:var(--verde-claro);color:var(--oscuro);}
+  .corte-badge{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:100px;font-weight:600;}
+  .badge-c2{background:rgba(82,183,136,.2);color:var(--verde-claro);border:1px solid rgba(82,183,136,.3);}
+  .badge-c3{background:rgba(108,63,197,.2);color:var(--purpura-claro);border:1px solid rgba(108,63,197,.3);}
+
+  /* SLIDES */
+  .slides-wrapper{height:100vh;width:100vw;position:relative;overflow:hidden;}
+  .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateX(60px);transition:all .55s cubic-bezier(.4,0,.2,1);pointer-events:none;padding-top:65px;}
+  .slide.active{opacity:1;transform:translateX(0);pointer-events:all;}
+  .slide.exit{opacity:0;transform:translateX(-60px);}
+
+  /* ── SLIDE 1 PORTADA ── */
+  #s1{background:linear-gradient(135deg,#0d1117 0%,#1a2e1e 50%,#0d1117 100%);flex-direction:column;text-align:center;position:relative;overflow:hidden;}
+  #s1::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 20% 80%,rgba(45,106,79,.35) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 20%,rgba(82,183,136,.2) 0%,transparent 60%);}
+  .portada-inner{position:relative;z-index:2;padding:16px;max-width:860px;}
+  .leaf-icon{font-size:3rem;margin-bottom:12px;display:block;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .portada-titulo{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;color:var(--blanco);line-height:1.1;margin-bottom:6px;}
+  .portada-titulo span{color:var(--verde-claro);}
+  .portada-subtitulo{font-size:.9rem;color:var(--verde-menta);letter-spacing:3px;text-transform:uppercase;margin-bottom:28px;font-weight:300;}
+  .portada-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:480px;margin:0 auto;}
+  .meta-card{background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.22);border-radius:10px;padding:12px 16px;text-align:left;}
+  .meta-label{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--verde-claro);margin-bottom:3px;}
+  .meta-value{font-size:.82rem;color:rgba(255,255,255,.85);font-weight:500;}
+  .portada-badges{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .portada-badge{display:inline-block;padding:7px 18px;border-radius:100px;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;}
+  .pb-green{background:linear-gradient(135deg,var(--verde),var(--verde-claro));color:var(--blanco);}
+  .pb-purple{background:linear-gradient(135deg,var(--purpura),var(--purpura-claro));color:var(--blanco);}
+
+  /* ── SHARED LAYOUTS ── */
+  .split-layout{display:grid;grid-template-columns:1fr 1fr;height:100%;width:100%;}
+  .split-left{background:var(--verde);padding:55px 44px;display:flex;flex-direction:column;justify-content:center;}
+  .split-right{padding:55px 44px;display:flex;flex-direction:column;justify-content:center;background:var(--gris);}
+  .full-slide{width:100%;height:100%;padding:75px 55px 36px;display:flex;flex-direction:column;justify-content:center;}
+
+  /* tags / headings */
+  .tag{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;font-weight:500;}
+  .tag-green{color:var(--verde-menta);}
+  .tag-dark{color:var(--verde);}
+  .tag-purple{color:var(--purpura-claro);}
+  .h2-light{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,2.8vw,2.2rem);font-weight:700;color:var(--blanco);line-height:1.2;margin-bottom:16px;}
+  .h2-dark{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:700;color:var(--oscuro);line-height:1.2;margin-bottom:14px;}
+  .h2-purple{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:700;color:var(--purpura-claro);line-height:1.2;margin-bottom:14px;}
+  .p-light{font-size:.84rem;line-height:1.7;color:rgba(255,255,255,.82);margin-bottom:14px;}
+  .p-dark{font-size:.84rem;line-height:1.7;color:rgba(26,26,46,.73);margin-bottom:14px;}
+  .p-small{font-size:.78rem;line-height:1.65;}
+
+  /* quote box */
+  .qbox{background:rgba(255,255,255,.1);border-left:3px solid var(--verde-menta);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:10px;}
+  .qbox-label{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--verde-menta);margin-bottom:5px;}
+  .qbox p{font-size:.8rem;color:rgba(255,255,255,.88);line-height:1.6;}
+  .qbox-purple{background:rgba(108,63,197,.12);border-left:3px solid var(--purpura-claro);}
+  .qbox-purple .qbox-label{color:var(--purpura-claro);}
+  .qbox-purple p{color:rgba(255,255,255,.85);}
+
+  /* insight list */
+  .insight-list{list-style:none;display:flex;flex-direction:column;gap:12px;}
+  .insight-list li{display:flex;align-items:flex-start;gap:10px;font-size:.82rem;color:rgba(26,26,46,.8);line-height:1.5;}
+  .iicon{width:28px;height:28px;min-width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--blanco);}
+  .ig{background:var(--verde-claro);}
+  .ip{background:var(--purpura);}
+
+  /* ── SLIDE 2 ── */
+  #s2{background:var(--gris);color:var(--oscuro);}
+
+  /* ── SLIDE 3 ── */
+  #s3{background:#0d1117;color:var(--blanco);flex-direction:column;align-items:stretch;justify-content:stretch;}
+  .problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;}
+  .pcard{border-radius:14px;padding:22px;position:relative;}
+  .pcard-red{background:linear-gradient(135deg,rgba(180,50,50,.2),rgba(180,50,50,.05));border:1px solid rgba(220,80,80,.3);}
+  .pcard-green{background:linear-gradient(135deg,rgba(45,106,79,.3),rgba(82,183,136,.1));border:1px solid rgba(82,183,136,.3);}
+  .pcard-gold{background:rgba(221,161,94,.1);border:1px solid rgba(221,161,94,.3);}
+  .pcard-teal{background:rgba(82,183,136,.07);border:1px solid rgba(82,183,136,.2);}
+  .ctitle{font-family:'Playfair Display',serif;font-size:1.05rem;margin-bottom:8px;}
+  .ctitle-red{color:#ff8585;} .ctitle-green{color:var(--verde-claro);} .ctitle-gold{color:var(--mostaza);} .ctitle-teal{color:var(--verde-claro);}
+  .ctext{font-size:.79rem;line-height:1.65;color:rgba(255,255,255,.72);}
+
+  /* ── SLIDE 4 KANO ── */
+  #s4{background:var(--crema);color:var(--oscuro);flex-direction:column;align-items:stretch;}
+  .kano-layout{width:100%;height:100%;padding:75px 55px 36px;display:flex;flex-direction:column;justify-content:center;}
+  .kano-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;margin-top:20px;}
+  .kbar-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .kbar-label{font-size:.65rem;text-align:center;line-height:1.3;color:rgba(26,26,46,.65);height:30px;display:flex;align-items:flex-end;}
+  .kbar{width:100%;border-radius:7px 7px 0 0;display:flex;align-items:flex-end;justify-content:center;padding:8px 6px;min-height:50px;font-size:.67rem;color:var(--blanco);text-align:center;line-height:1.3;font-weight:500;}
+  .kcat{font-size:.6rem;letter-spacing:1px;text-transform:uppercase;text-align:center;font-weight:600;margin-top:3px;}
+
+  /* ── SLIDE 5 TRIZ ── */
+  #s5{background:linear-gradient(135deg,#1a2e1e 0%,#0d1117 100%);color:var(--blanco);flex-direction:column;align-items:stretch;}
+  .triz-layout{width:100%;height:100%;padding:75px 55px 36px;display:flex;gap:36px;align-items:center;}
+  .triz-left{flex:1;}
+  .triz-right{flex:1;display:flex;flex-direction:column;gap:14px;}
+  .triz-vs{display:flex;align-items:center;gap:12px;margin:14px 0;}
+  .triz-pill{background:rgba(255,255,255,.07);border-radius:8px;padding:9px 12px;font-size:.79rem;flex:1;text-align:center;line-height:1.4;}
+  .triz-tech{border:1px solid rgba(100,150,255,.4);color:#a0b8ff;}
+  .triz-nat{border:1px solid rgba(82,183,136,.4);color:var(--verde-menta);}
+  .vs-badge{background:var(--mostaza);color:var(--oscuro);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;flex-shrink:0;}
+  .sol-card{background:linear-gradient(135deg,var(--verde),#1a4d30);border-radius:14px;padding:20px;}
+  .sol-num{font-size:2.2rem;font-weight:900;font-family:'Playfair Display',serif;color:var(--verde-claro);opacity:.5;line-height:1;margin-bottom:6px;}
+
+  /* ── SLIDE 6 VALOR ── */
+  #s6{background:var(--gris);color:var(--oscuro);flex-direction:column;align-items:stretch;}
+  .valor-layout{display:grid;grid-template-columns:1.2fr 1fr;height:100%;width:100%;}
+  .valor-left{background:var(--oscuro);padding:75px 44px 36px;display:flex;flex-direction:column;justify-content:center;color:var(--blanco);}
+  .valor-right{padding:75px 36px 36px;display:flex;flex-direction:column;justify-content:center;}
+  .modelo-negocio{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  .mitem{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:11px 14px;font-size:.8rem;color:rgba(255,255,255,.83);}
+  .ley-box{background:white;border-radius:12px;padding:18px;border-left:4px solid var(--verde);box-shadow:0 3px 16px rgba(0,0,0,.07);margin-bottom:12px;}
+  .ley-title{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--verde);margin-bottom:6px;}
+  .ley-text{font-size:.76rem;color:rgba(26,26,46,.68);line-height:1.6;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .chip{background:var(--verde-menta);color:var(--verde);padding:5px 12px;border-radius:100px;font-size:.68rem;font-weight:600;}
+
+  /* ── SLIDE 7 CONCLU A2 ── */
+  #s7{background:linear-gradient(135deg,#0d1117,#1a2e1e);color:var(--blanco);flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .conclu-inner{max-width:720px;padding:16px;}
+  .conclu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;text-align:left;}
+  .ccard{background:rgba(255,255,255,.04);border:1px solid rgba(82,183,136,.2);border-radius:13px;padding:18px;}
+  .cnum{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--verde-claro);opacity:.45;font-weight:900;}
+  .ctext-card{font-size:.77rem;color:rgba(255,255,255,.72);line-height:1.5;margin-top:5px;}
+
+  /* ── SLIDE 8 INTRO A3 ── */
+  #s8{background:#0d0720;flex-direction:column;align-items:stretch;justify-content:stretch;overflow:hidden;}
+  #s8::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 60% 70% at 15% 80%,rgba(108,63,197,.4) 0%,transparent 55%),radial-gradient(ellipse 50% 55% at 85% 20%,rgba(155,114,232,.25) 0%,transparent 55%);}
+  .s8-inner{position:relative;z-index:2;width:100%;height:100%;padding:75px 65px 40px;display:flex;flex-direction:column;justify-content:center;}
+
+  /* ── SLIDE 9 PROYECTO DE VIDA ── */
+  #s9{background:var(--gris);color:var(--oscuro);}
+
+  /* ── SLIDE 10 HERRAMIENTAS ── */
+  #s10{background:#0d1117;color:var(--blanco);flex-direction:column;align-items:stretch;}
+  .htools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px;}
+  .htool{background:rgba(108,63,197,.1);border:1px solid rgba(108,63,197,.25);border-radius:14px;padding:18px;}
+  .htool-icon{font-size:1.6rem;margin-bottom:8px;display:block;}
+  .htool-title{font-size:.85rem;font-weight:600;color:var(--purpura-claro);margin-bottom:6px;}
+  .htool-text{font-size:.74rem;line-height:1.55;color:rgba(255,255,255,.7);}
+
+  /* ── SLIDE 11 VIABILIDAD ── */
+  #s11{background:linear-gradient(135deg,#1a2e1e,#0d1117);color:var(--blanco);flex-direction:column;align-items:stretch;}
+  .viab-layout{width:100%;height:100%;padding:75px 55px 36px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;}
+  .viab-left{display:flex;flex-direction:column;gap:16px;}
+  .viab-right{display:flex;flex-direction:column;gap:12px;}
+  .vinv-card{background:rgba(255,255,255,.05);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,.1);}
+  .vinv-title{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--verde-claro);margin-bottom:6px;font-weight:600;}
+  .vinv-text{font-size:.8rem;color:rgba(255,255,255,.78);line-height:1.55;}
+  .entidad-list{display:flex;flex-direction:column;gap:8px;}
+  .entidad-item{display:flex;align-items:center;gap:10px;background:rgba(82,183,136,.08);border:1px solid rgba(82,183,136,.2);border-radius:8px;padding:10px 14px;}
+  .entidad-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:var(--verde-claro);}
+  .entidad-info{}
+  .entidad-name{font-size:.78rem;font-weight:600;color:var(--verde-claro);}
+  .entidad-desc{font-size:.7rem;color:rgba(255,255,255,.62);}
+
+  /* ── SLIDE 12 CRISIS ── */
+  #s12{background:#0d1117;color:var(--blanco);flex-direction:column;align-items:stretch;}
+  .crisis-layout{width:100%;height:100%;padding:75px 55px 36px;display:flex;gap:36px;align-items:center;}
+  .crisis-left{flex:1.1;}
+  .crisis-right{flex:1;display:flex;flex-direction:column;gap:12px;}
+  .crisis-card{background:rgba(221,161,94,.1);border:1px solid rgba(221,161,94,.25);border-radius:13px;padding:18px;}
+  .crisis-card.purple{background:rgba(108,63,197,.1);border-color:rgba(108,63,197,.3);}
+  .crisis-card.green{background:rgba(45,106,79,.2);border-color:rgba(82,183,136,.3);}
+
+  /* ── SLIDE 13 CONCLU A3 ── */
+  #s13{background:linear-gradient(135deg,#1a0d2e,#0d1117);color:var(--blanco);flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  .c3-inner{max-width:780px;padding:16px;}
+  .c3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0;text-align:left;}
+  .c3card{background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.25);border-radius:13px;padding:18px;}
+  .c3num{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--purpura-claro);opacity:.5;font-weight:900;}
+  .c3text{font-size:.77rem;color:rgba(255,255,255,.75);line-height:1.5;margin-top:5px;}
+
+  /* ── SLIDE 14 BIBLIO ── */
+  #s14{background:#f8f5ef;color:var(--oscuro);flex-direction:column;align-items:stretch;}
+  .biblio-layout{width:100%;height:100%;padding:75px 65px 36px;display:flex;flex-direction:column;justify-content:center;}
+  .ref-list{list-style:none;display:flex;flex-direction:column;gap:11px;margin-top:20px;}
+  .ref-item{display:flex;gap:14px;align-items:flex-start;}
+  .ref-num{min-width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:600;color:white;margin-top:2px;}
+  .rn-green{background:var(--verde);}
+  .rn-purple{background:var(--purpura);}
+  .ref-text{font-size:.78rem;color:rgba(26,26,46,.78);line-height:1.6;}
+  .ref-text strong{color:var(--oscuro);}
+
+  /* COUNTER */
+  .slide-counter{position:fixed;bottom:18px;right:36px;font-size:.68rem;color:rgba(255,255,255,.35);letter-spacing:2px;z-index:100;}
+  .section-label{position:fixed;bottom:18px;left:36px;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;z-index:100;padding:4px 12px;border-radius:100px;}
+  .sl-c2{background:rgba(82,183,136,.15);color:var(--verde-claro);border:1px solid rgba(82,183,136,.25);}
+  .sl-c3{background:rgba(108,63,197,.2);color:var(--purpura-claro);border:1px solid rgba(108,63,197,.3);}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">Nutri-Bio 🌿</div>
+  <div class="nav-center" id="navDots"></div>
+  <div class="nav-arrows">
+    <button class="arrow-btn" id="prevBtn">&#8592;</button>
+    <button class="arrow-btn" id="nextBtn">&#8594;</button>
+  </div>
+</nav>
+
+<div class="slides-wrapper">
+
+<!-- ═══════════ CORTE 2 ═══════════ -->
+
+<!-- S1: PORTADA -->
+<section class="slide active" id="s1">
+  <div class="portada-inner">
+    <span class="leaf-icon">🌿</span>
+    <p class="portada-subtitulo">Emprendimiento I · Actividades 2 & 3</p>
+    <h1 class="portada-titulo">Nutri-<span>Bio</span></h1>
+    <p style="font-size:.95rem;color:rgba(255,255,255,.5);margin-bottom:24px;letter-spacing:1px;">Alimentación Consciente · Proyecto de Vida Emprendedor</p>
+    <div class="portada-meta">
+      <div class="meta-card"><div class="meta-label">Estudiante</div><div class="meta-value">Alejandro Murcia</div></div>
+      <div class="meta-card"><div class="meta-label">Código</div><div class="meta-value">82603</div></div>
+      <div class="meta-card"><div class="meta-label">Programa</div><div class="meta-value">Lenguas Modernas</div></div>
+      <div class="meta-card"><div class="meta-label">Asignatura</div><div class="meta-value">Emprendimiento I</div></div>
+    </div>
+    <div class="portada-badges">
+      <span class="portada-badge pb-green">Corte 2 · Cuerpo y Consumo</span>
+      <span class="portada-badge pb-purple">Corte 3 · Proyecto de Vida</span>
+    </div>
+  </div>
+</section>
+
+<!-- S2: ANÁLISIS ENTORNO -->
+<section class="slide" id="s2">
+  <div class="split-layout">
+    <div class="split-left">
+      <p class="tag tag-green">Corte 2 · Pregunta A</p>
+      <h2 class="h2-light">El cuerpo como mercancía digital</h2>
+      <p class="p-light">Las redes sociales convierten el cuerpo en un escaparate de validación. Estándares de belleza retocados generan insatisfacción que impulsa el consumo compulsivo de dietas y suplementos.</p>
+      <div class="qbox">
+        <div class="qbox-label">💡 Ejemplo concreto</div>
+        <p>El auge de #CleanEating en Instagram disparó las ventas de "superalimentos" importados (chía, açaí, matcha), ignorando nutritivos alimentos locales como el plátano y la quinua criolla.</p>
+      </div>
+    </div>
+    <div class="split-right">
+      <p class="tag tag-dark">Impactos identificados</p>
+      <h2 class="h2-dark">¿Qué mueve el consumo realmente?</h2>
+      <ul class="insight-list">
+        <li><span class="iicon ig">👁</span><span>La imagen corporal idealizada actúa como motor del deseo, más que la necesidad nutritiva real.</span></li>
+        <li><span class="iicon ig">📊</span><span>El deseo posmoderno es construido: compramos una identidad, no solo un producto. Las "dietas de influencers" venden pertenencia y estatus.</span></li>
+        <li><span class="iicon ig">🔁</span><span>Este ciclo genera daño al consumidor y desplaza al productor local de la cadena de valor.</span></li>
+        <li><span class="iicon ig">🌱</span><span><strong>Oportunidad:</strong> redirigir ese deseo hacia el bienestar real, conectando salud individual con sostenibilidad del campo.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- S3: SITUACIÓN PROBLEMA -->
+<section class="slide" id="s3">
+  <div class="full-slide">
+    <p class="tag tag-green">Corte 2 · Pregunta B · Análisis del sujeto posmoderno</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.6rem,2.8vw,2.2rem);color:var(--blanco);margin-bottom:6px;">Situación Problema y la Subjetividad como Herramienta</h2>
+    <p style="font-size:.82rem;color:rgba(255,255,255,.65);margin-bottom:16px;">La subjetividad posmoderna coloca al individuo en el centro. Nutri-Bio la aprovecha para crear identidad desde la salud auténtica.</p>
+    <div class="problem-grid">
+      <div class="pcard pcard-red"><span style="font-size:1.6rem;display:block;margin-bottom:8px;">⚠️</span><p class="ctitle ctitle-red">El Problema</p><p class="ctext">Consumo masivo de ultraprocesados e individualidad biológica ignorada. El sujeto posmoderno busca autenticidad pero recibe uniformidad disfrazada.</p></div>
+      <div class="pcard pcard-green"><span style="font-size:1.6rem;display:block;margin-bottom:8px;">🎯</span><p class="ctitle ctitle-green">La Oportunidad</p><p class="ctext">Tecnología (microbiota/ADN) usada no para la vanidad sino para conectar salud humana con sostenibilidad del campo colombiano.</p></div>
+      <div class="pcard pcard-gold"><span style="font-size:1.6rem;display:block;margin-bottom:8px;">🔬</span><p class="ctitle ctitle-gold">Contradicción Central</p><p class="ctext">¿Cómo ofrecer alta tecnología y que se perciba como natural, artesanal y cercano? Esta es la tensión inventiva que Nutri-Bio resuelve con TRIZ.</p></div>
+      <div class="pcard pcard-teal"><span style="font-size:1.6rem;display:block;margin-bottom:8px;">⚖️</span><p class="ctitle ctitle-teal">Marco Legal</p><p class="ctext">Ley 1014/2006: el emprendedor genera bienes de forma creativa, ética y responsable. Nutri-Bio no emprende desde la obligación sino desde la conexión.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- S4: KANO -->
+<section class="slide" id="s4">
+  <div class="kano-layout">
+    <p class="tag tag-dark">Corte 2 · Modelo de Kano aplicado a Nutri-Bio</p>
+    <h2 class="h2-dark">Clasificación de atributos del producto</h2>
+    <p style="font-size:.8rem;color:rgba(26,26,46,.65);max-width:580px;">Noriaki Kano (1984) clasifica los atributos según su impacto en la satisfacción, desde lo básico esperado hasta lo que genera deleite y diferenciación competitiva.</p>
+    <div class="kano-grid">
+      <div class="kbar-wrap">
+        <div class="kbar-label">Alimentos frescos · Empaques higiénicos · Entrega puntual</div>
+        <div class="kbar" style="background:#6b7280;height:75px;">Básico</div>
+        <div class="kcat" style="color:#6b7280;">Esperado</div>
+      </div>
+      <div class="kbar-wrap">
+        <div class="kbar-label">Menú semanal variado · App de rastreo de pedidos</div>
+        <div class="kbar" style="background:#3b82f6;height:120px;">Desempeño</div>
+        <div class="kcat" style="color:#3b82f6;">Performance</div>
+      </div>
+      <div class="kbar-wrap">
+        <div class="kbar-label">Test de microbiota que personaliza el plan nutricional</div>
+        <div class="kbar" style="background:var(--verde);height:180px;font-weight:600;">✨ Deleite</div>
+        <div class="kcat" style="color:var(--verde);">Motivador</div>
+      </div>
+      <div class="kbar-wrap">
+        <div class="kbar-label">Trazabilidad emocional: conocer quién cultivó tus alimentos</div>
+        <div class="kbar" style="background:var(--verde-claro);height:200px;font-weight:700;">🌟 WOW!</div>
+        <div class="kcat" style="color:var(--verde-claro);">Emocionante</div>
+      </div>
+      <div class="kbar-wrap">
+        <div class="kbar-label">Color del empaque · Tipografía del menú impreso</div>
+        <div class="kbar" style="background:#d1d5db;height:50px;color:#6b7280;font-size:.62rem;">Indiferente</div>
+        <div class="kcat" style="color:#9ca3af;">Neutro</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S5: TRIZ -->
+<section class="slide" id="s5">
+  <div class="triz-layout">
+    <div class="triz-left">
+      <p class="tag tag-green">Corte 2 · Metodología TRIZ</p>
+      <h2 class="h2-light">Resolución Inventiva de la Contradicción</h2>
+      <p class="p-light">TRIZ (Altshuller, 1926-1998) analiza patrones en 400.000 patentes para resolver contradicciones técnicas y físicas de forma sistemática.</p>
+      <div style="background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.3);border-radius:14px;padding:20px;margin-top:8px;">
+        <p style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--verde-claro);margin-bottom:8px;">Contradicción identificada</p>
+        <div class="triz-vs">
+          <div class="triz-pill triz-tech">🔬 Alta tecnología<br>Microbiota/ADN</div>
+          <div class="vs-badge">VS</div>
+          <div class="triz-pill triz-nat">🌱 Percepción natural<br>Artesanal y local</div>
+        </div>
+        <p style="font-size:.78rem;color:rgba(255,255,255,.62);line-height:1.5;">¿Cómo hacer que algo tecnológico se sienta humano, cálido y conectado con la tierra?</p>
+      </div>
+    </div>
+    <div class="triz-right">
+      <div class="sol-card">
+        <div class="sol-num">P.38</div>
+        <p style="font-size:.67rem;letter-spacing:2px;text-transform:uppercase;color:var(--verde-menta);margin-bottom:6px;">Principio Inventivo</p>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:8px;">Cualidades Locales</h3>
+        <p style="font-size:.8rem;color:rgba(255,255,255,.8);line-height:1.6;">Nutri-Bio adapta cada plan a los <strong style="color:var(--verde-claro);">superalimentos nativos de la región</strong> del usuario. La tecnología sirve a lo local, no lo reemplaza.</p>
+      </div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:18px;">
+        <p style="font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--mostaza);margin-bottom:6px;">Resultado</p>
+        <p style="font-size:.8rem;color:rgba(255,255,255,.78);line-height:1.6;">El test genera el plan, pero la comunicación es una historia: <em>"Esta semana, Don Carlos de Boyacá cosechó la habichuela que tu microbiota necesita."</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S6: PROPUESTA DE VALOR -->
+<section class="slide" id="s6">
+  <div class="valor-layout">
+    <div class="valor-left">
+      <p class="tag tag-green">Corte 2 · Pregunta D · Propuesta de Valor</p>
+      <h2 class="h2-light">Nutri-Bio: el modelo de negocio</h2>
+      <p class="p-light">Suscripción mensual que conecta ciencia, campo y bienestar personal en un ecosistema coherente.</p>
+      <div class="modelo-negocio">
+        <div class="mitem"><span style="font-size:1.2rem;">🧬</span> Kit inicial de análisis de microbiota intestinal</div>
+        <div class="mitem"><span style="font-size:1.2rem;">🧺</span> Canastas semanales personalizadas de productores locales</div>
+        <div class="mitem"><span style="font-size:1.2rem;">📱</span> App con seguimiento nutricional y perfil del campesino proveedor</div>
+        <div class="mitem"><span style="font-size:1.2rem;">♻️</span> Empaques biodegradables — logística de baja huella de carbono</div>
+        <div class="mitem"><span style="font-size:1.2rem;">💰</span> Pago justo y directo al agricultor, sin intermediarios</div>
+      </div>
+    </div>
+    <div class="valor-right">
+      <p class="tag tag-dark" style="margin-bottom:12px;">Marco Legal · Ley 1014 de 2006</p>
+      <div class="ley-box">
+        <p class="ley-title">Art. 1° — Definición de Emprendimiento</p>
+        <p class="ley-text">Manera de pensar centrada en las oportunidades, con liderazgo equilibrado y riesgo calculado, cuyo resultado es la creación de valor para la empresa, la economía y la sociedad.</p>
+      </div>
+      <div class="ley-box">
+        <p class="ley-title">Art. 3° — Apoyo al emprendimiento sostenible</p>
+        <p class="ley-text">Nutri-Bio promueve procesos sostenibles desde la perspectiva social, cultural, ambiental y regional, conectando salud individual con soberanía alimentaria territorial.</p>
+      </div>
+      <div class="chips">
+        <span class="chip">🌍 Huella de carbono</span><span class="chip">🧑‍🌾 Pago justo</span><span class="chip">💊 Salud preventiva</span><span class="chip">🔬 Biotecnología ética</span><span class="chip">🏘️ Economía local</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S7: CONCLUSIONES CORTE 2 -->
+<section class="slide" id="s7">
+  <div class="conclu-inner">
+    <p class="tag tag-green" style="text-align:center;">Corte 2 · Conclusiones</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--blanco);">La subjetividad posmoderna como recurso emprendedor</h2>
+    <div class="conclu-grid">
+      <div class="ccard"><div class="cnum">01</div><p class="ctext-card">El deseo de autenticidad posmoderna puede redirigirse hacia hábitos sostenibles si el emprendedor comprende que la gente quiere sentirse real, no solo verse bien.</p></div>
+      <div class="ccard"><div class="cnum">02</div><p class="ctext-card">El Modelo de Kano reveló que el diferencial de Nutri-Bio es la trazabilidad emocional: saber quién cultivó tu alimento humaniza toda la cadena productiva.</p></div>
+      <div class="ccard"><div class="cnum">03</div><p class="ctext-card">TRIZ demostró que la contradicción entre tecnología y naturaleza se resuelve poniendo la tecnología al servicio de lo local, no en competencia con ello.</p></div>
+    </div>
+    <div style="background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.22);border-radius:13px;padding:16px;">
+      <p style="font-size:.83rem;color:rgba(255,255,255,.8);line-height:1.7;text-align:center;">Nutri-Bio no vende comida. Vende <strong style="color:var(--verde-claro);">identidad biológica consciente</strong>: la convicción de que lo que comes importa para ti, para el campesino y para el planeta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CORTE 3 ═══════════ -->
+
+<!-- S8: INTRO CORTE 3 -->
+<section class="slide" id="s8">
+  <div class="s8-inner">
+
+    <!-- Franja izquierda: título principal -->
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;height:100%;gap:0;">
+
+      <div style="display:flex;flex-direction:column;justify-content:center;padding-right:48px;border-right:1px solid rgba(155,114,232,.25);">
+        <p style="font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--purpura-claro);margin-bottom:14px;font-weight:500;">Emprendimiento I · Actividad 3</p>
+        <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(108,63,197,.25);border:1px solid rgba(108,63,197,.5);border-radius:100px;padding:6px 18px;margin-bottom:20px;width:fit-content;">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--purpura-claro);display:block;"></span>
+          <span style="font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--purpura-claro);font-weight:600;">Corte 3</span>
+        </div>
+        <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:var(--blanco);line-height:1.1;margin-bottom:16px;">Proyecto<br>de Vida y<br><span style="color:var(--purpura-claro);">Viabilidad<br>Emprendedora</span></h1>
+        <p style="font-size:.88rem;color:rgba(255,255,255,.58);line-height:1.65;max-width:420px;">¿Cómo establecer los criterios, elementos y acciones específicas para la formulación estratégica de una idea de negocio?</p>
+        <div style="margin-top:24px;width:48px;height:3px;background:linear-gradient(90deg,var(--purpura),var(--purpura-claro));border-radius:2px;"></div>
+      </div>
+
+      <!-- Franja derecha: tres temas del corte -->
+      <div style="display:flex;flex-direction:column;justify-content:center;padding-left:48px;gap:18px;">
+        <p style="font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;">Temas a desarrollar</p>
+
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <div style="min-width:44px;height:44px;background:rgba(108,63,197,.3);border:1px solid rgba(108,63,197,.5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🧭</div>
+          <div>
+            <p style="font-size:.82rem;font-weight:600;color:var(--purpura-claro);margin-bottom:4px;">Proyecto de Vida</p>
+            <p style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.5;">Articular intereses personales con una propuesta de negocio viable y significativa.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <div style="min-width:44px;height:44px;background:rgba(108,63,197,.3);border:1px solid rgba(108,63,197,.5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">🔧</div>
+          <div>
+            <p style="font-size:.82rem;font-weight:600;color:var(--purpura-claro);margin-bottom:4px;">Herramientas Conceptuales</p>
+            <p style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.5;">Canvas, SimpleMind, Kano, TRIZ y herramientas digitales para construir desde la subjetividad.</p>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:16px;">
+          <div style="min-width:44px;height:44px;background:rgba(108,63,197,.3);border:1px solid rgba(108,63,197,.5);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">📊</div>
+          <div>
+            <p style="font-size:.82rem;font-weight:600;color:var(--purpura-claro);margin-bottom:4px;">Variables de Viabilidad</p>
+            <p style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.5;">Inversión de tiempo, marketing y financiera. Ecosistema de entidades colombianas de fomento.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 18px;">
+          <p style="font-size:.73rem;color:rgba(255,255,255,.55);line-height:1.55;font-style:italic;">"Argumenta la importancia del emprendimiento, teniendo en cuenta las características y necesidades de un sector económico para estimar su impacto en la economía nacional."</p>
+          <p style="font-size:.62rem;color:var(--purpura-claro);margin-top:6px;letter-spacing:1px;">— Resultado de aprendizaje · Corte 3</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- S9: PROYECTO DE VIDA (Pregunta A Corte 3) -->
+<section class="slide" id="s9">
+  <div class="split-layout">
+    <div class="split-left" style="background:#2d1a5e;">
+      <p class="tag tag-purple">Corte 3 · Pregunta A</p>
+      <h2 class="h2-light">Alineación del proyecto de vida con el negocio</h2>
+      <p class="p-light">Alinear el proyecto de vida con un negocio viable exige reconocer que el emprendimiento nace de un propósito personal sostenido, no de una moda pasajera.</p>
+      <p class="p-light">El emprendedor exitoso combina <strong>flexibilidad, resiliencia y creatividad</strong> con una estrategia clara de financiamiento y marketing, como señala la definición de emprendimiento del Corte 3.</p>
+      <div class="qbox qbox-purple">
+        <div class="qbox-label">En Nutri-Bio</div>
+        <p>Mi pasión por la salud, la alimentación local y el bienestar biológico se convierte en valor concreto: conectar ciencia con el campo colombiano. Trabajar en el negocio <em>es</em> vivir el propósito.</p>
+      </div>
+    </div>
+    <div class="split-right">
+      <p class="tag tag-dark">Estrategias de alineación</p>
+      <h2 class="h2-dark">Del propósito a la propuesta</h2>
+      <ul class="insight-list">
+        <li><span class="iicon ip">🎯</span><span><strong>Definir el "por qué" antes del "qué":</strong> el propósito personal es el filtro para tomar decisiones de negocio coherentes con los valores propios.</span></li>
+        <li><span class="iicon ip">📋</span><span><strong>Plan de negocio como guía:</strong> incluir fuentes de financiamiento, inversión inicial, plan de marketing y proyección de ingresos desde el primer día.</span></li>
+        <li><span class="iicon ip">🌱</span><span><strong>Pensar en sostenibilidad:</strong> los resultados positivos aparecen generalmente pasados 6 a 12 meses. La paciencia estratégica es clave.</span></li>
+        <li><span class="iicon ip">🤝</span><span><strong>Trabajo en equipo:</strong> la colaboración potencia las virtudes individuales y distribuye los riesgos del emprendimiento.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- S10: HERRAMIENTAS CONCEPTUALES (Pregunta B Corte 3) -->
+<section class="slide" id="s10">
+  <div class="full-slide">
+    <p class="tag tag-purple">Corte 3 · Pregunta B</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.6rem,2.8vw,2.1rem);color:var(--blanco);margin-bottom:6px;">Herramientas para construir el proyecto desde la subjetividad</h2>
+    <p style="font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:4px;">La subjetividad no es un obstáculo: es la materia prima de la innovación auténtica. Estas herramientas la convierten en estrategia.</p>
+    <div class="htools-grid">
+      <div class="htool"><span class="htool-icon">🗺️</span><p class="htool-title">Business Model Canvas</p><p class="htool-text">Estructura la propuesta de valor desde lo que el emprendedor conoce profundamente de su entorno. Mapea clientes, recursos, canales e ingresos de forma visual.</p></div>
+      <div class="htool"><span class="htool-icon">🧠</span><p class="htool-title">SimpleMind (Mapa Mental)</p><p class="htool-text">Organiza ideas dispersas y conecta vivencias personales con oportunidades de negocio. Ideal para la etapa de ideación desde la propia experiencia.</p></div>
+      <div class="htool"><span class="htool-icon">📊</span><p class="htool-title">Modelo de Kano</p><p class="htool-text">Clasifica los atributos del producto desde la perspectiva del cliente, anclada en lo que el emprendedor intuye profundamente que importa a su comunidad.</p></div>
+      <div class="htool"><span class="htool-icon">🔬</span><p class="htool-title">Metodología TRIZ</p><p class="htool-text">Resuelve contradicciones que el emprendedor identifica desde su experiencia vivida, transformando tensiones en innovaciones concretas y originales.</p></div>
+      <div class="htool"><span class="htool-icon">📈</span><p class="htool-title">Google Analytics & Trello</p><p class="htool-text">Herramientas digitales para medir el impacto del negocio y gestionar proyectos. Facilitan la toma de decisiones basada en datos reales del entorno.</p></div>
+      <div class="htool"><span class="htool-icon">💡</span><p class="htool-title">Fondo Emprender / Innpulsa</p><p class="htool-text">Entidades de fomento que validan la subjetividad del emprendedor al convertir ideas personales en proyectos financiables con capital semilla del Estado.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- S11: VIABILIDAD (Pregunta C Corte 3) -->
+<section class="slide" id="s11">
+  <div class="viab-layout">
+    <div class="viab-left">
+      <p class="tag tag-green">Corte 3 · Pregunta C · Evaluación de viabilidad</p>
+      <h2 class="h2-light">Variables para evaluar una idea de negocio contextualizada</h2>
+      <p class="p-light">Según el material del Corte 3, la viabilidad debe evaluarse en tres dimensiones simultáneas, sin descuidar el ecosistema de apoyo institucional disponible.</p>
+      <div class="vinv-card">
+        <p class="vinv-title">⏰ Inversión de Tiempo</p>
+        <p class="vinv-text">Establecer horarios fijos, bloques de trabajo por áreas y etapas claras. Los resultados positivos aparecen generalmente pasados 6 meses. La constancia supera al talento.</p>
+      </div>
+      <div class="vinv-card">
+        <p class="vinv-title">📣 Inversión en Marketing</p>
+        <p class="vinv-text">Desde contenido gratuito hasta ads pagos. El marketing determina las ventas y la supervivencia. Los grandes negocios invirtieron en marketing cuando eran pequeños.</p>
+      </div>
+      <div class="vinv-card">
+        <p class="vinv-title">💵 Inversión Financiera</p>
+        <p class="vinv-text">Presupuesto de ingresos y egresos mensuales, análisis de primera inversión y cronogramas por etapas. Evitar sobrecostos e insuficiencia de recursos.</p>
+      </div>
+    </div>
+    <div class="viab-right">
+      <p class="tag tag-green" style="margin-bottom:12px;">Ecosistema de apoyo en Colombia</p>
+      <div class="entidad-list">
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Fondo Emprender — SENA</p><p class="entidad-desc">Capital semilla para iniciativas de aprendices y universitarios.</p></div></div>
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Bancóldex</p><p class="entidad-desc">Financiamiento para capital de trabajo, inversión y MiPymes.</p></div></div>
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Innpulsa Colombia</p><p class="entidad-desc">Institución gubernamental para ideas rápidas, rentables y sostenibles.</p></div></div>
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Minciencias</p><p class="entidad-desc">Convocatorias anuales para innovación y emprendimiento en CTI.</p></div></div>
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Ley 2069/2020</p><p class="entidad-desc">Reduce trámites, facilita acceso a créditos y contratación estatal.</p></div></div>
+        <div class="entidad-item"><span class="entidad-dot"></span><div class="entidad-info"><p class="entidad-name">Ley 2234/2022</p><p class="entidad-desc">Emprendimiento social: innovación social, valor compartido y comercio justo.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S12: INVERTIR EN CRISIS -->
+<section class="slide" id="s12">
+  <div class="crisis-layout">
+    <div class="crisis-left">
+      <p class="tag tag-green">Corte 3 · Contexto económico</p>
+      <h2 class="h2-light">Nutri-Bio en tiempos de incertidumbre</h2>
+      <p class="p-light">El material sobre inversión en tiempos de crisis señala que el error más habitual es vender por pánico. Lo que cuenta es el <strong>tiempo en el mercado, no el timing perfecto</strong>.</p>
+      <p class="p-light">Para Nutri-Bio, las crisis son una oportunidad: cuando los mercados caen, la búsqueda de bienestar genuino y local se intensifica. El consumidor posmoderno en crisis cuestiona el consumo vacío.</p>
+      <div class="qbox" style="margin-top:8px;">
+        <div class="qbox-label">📌 Principio clave (J.P. Morgan)</div>
+        <p>Ningún inversor que hubiese mantenido posición durante 20 años habría perdido dinero. La sostenibilidad de Nutri-Bio opera bajo la misma lógica: propósito a largo plazo.</p>
+      </div>
+    </div>
+    <div class="crisis-right">
+      <div class="crisis-card">
+        <p style="font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--mostaza);margin-bottom:6px;">En crisis de consumo</p>
+        <p style="font-size:.8rem;color:rgba(255,255,255,.8);line-height:1.55;">Las personas cuestionan el gasto impulsivo y buscan valor real. Nutri-Bio responde con salud concreta y apoyo al campesino local: exactamente lo que cobra sentido en crisis.</p>
+      </div>
+      <div class="crisis-card purple">
+        <p style="font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--purpura-claro);margin-bottom:6px;">Estrategia anti-crisis de Nutri-Bio</p>
+        <p style="font-size:.8rem;color:rgba(255,255,255,.8);line-height:1.55;">Modelo de suscripción mensual que genera ingresos predecibles. Alianzas con Fondo Emprender y Bancóldex para liquidez. Costos locales reducen dependencia de importaciones.</p>
+      </div>
+      <div class="crisis-card green">
+        <p style="font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--verde-claro);margin-bottom:6px;">Herramienta digital clave</p>
+        <p style="font-size:.8rem;color:rgba(255,255,255,.8);line-height:1.55;">Google Analytics mide el comportamiento del consumidor en tiempo real. Trello gestiona la operación. Business Model Canvas permite pivotar rápidamente ante cambios del entorno.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S13: CONCLUSIONES CORTE 3 -->
+<section class="slide" id="s13">
+  <div class="c3-inner">
+    <p class="tag tag-purple" style="text-align:center;">Corte 3 · Conclusiones integradoras</p>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.2vw,2.5rem);color:var(--blanco);">Mi proyecto de vida emprendedor</h2>
+    <p style="font-size:.85rem;color:rgba(255,255,255,.6);margin-top:6px;">La integración de los tres cortes académicos converge en una sola convicción:</p>
+    <div class="c3-grid">
+      <div class="c3card"><div class="c3num">01</div><p class="c3text">El emprendimiento auténtico nace cuando los intereses personales se articulan con una necesidad real de la comunidad, respaldados por herramientas estratégicas y entidades de fomento.</p></div>
+      <div class="c3card"><div class="c3num">02</div><p class="c3text">Invertir tiempo, marketing y recursos financieros de forma planificada no es una carga sino la condición para que el propósito personal se convierta en impacto sostenible.</p></div>
+      <div class="c3card"><div class="c3num">03</div><p class="c3text">Nutri-Bio demuestra que la viabilidad económica y el impacto social no son opuestos: cuando una idea nace de la subjetividad bien orientada, crea valor para todos.</p></div>
+    </div>
+    <div style="background:linear-gradient(135deg,rgba(108,63,197,.2),rgba(82,183,136,.1));border:1px solid rgba(108,63,197,.3);border-radius:14px;padding:18px;margin-top:8px;">
+      <p style="font-size:.87rem;color:rgba(255,255,255,.85);line-height:1.7;text-align:center;"><strong style="color:var(--purpura-claro);">Mi proyecto de vida</strong> es construir un puente entre la biotecnología y el campo colombiano, demostrando que emprender con propósito es la forma más inteligente de vivir y de trabajar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- S14: BIBLIOGRAFÍA -->
+<section class="slide" id="s14">
+  <div class="biblio-layout">
+    <p class="tag tag-dark">Referencias bibliográficas · Normas APA 7ª ed. · Cortes 1, 2 y 3</p>
+    <h2 class="h2-dark" style="margin-bottom:4px;">Bibliografía</h2>
+    <ul class="ref-list">
+      <li class="ref-item"><span class="ref-num rn-green">1</span><p class="ref-text"><strong>Congreso de la República de Colombia.</strong> (2006). <em>Ley 1014 de 2006: De fomento a la cultura del emprendimiento.</em> Diario Oficial N.° 46.164.</p></li>
+      <li class="ref-item"><span class="ref-num rn-green">2</span><p class="ref-text"><strong>Congreso de la República de Colombia.</strong> (2020). <em>Ley 2069 de 2020: Impulsa el emprendimiento en Colombia.</em> Función Pública.</p></li>
+      <li class="ref-item"><span class="ref-num rn-green">3</span><p class="ref-text"><strong>Congreso de la República de Colombia.</strong> (2022). <em>Ley 2234 de 2022: Emprendimiento social.</em> Función Pública.</p></li>
+      <li class="ref-item"><span class="ref-num rn-purple">4</span><p class="ref-text"><strong>Roldán, P. N.</strong> (2022). <em>Modelo de Kano.</em> Economipedia. Revisado por G. Westreicher.</p></li>
+      <li class="ref-item"><span class="ref-num rn-purple">5</span><p class="ref-text"><strong>Patentes y Marcas Blog.</strong> (2014). <em>TRIZ: una teoría para resolver problemas de forma inventiva.</em> Madrimasd. doi:10.1016/j.technovation.2012.11.003</p></li>
+      <li class="ref-item"><span class="ref-num rn-green">6</span><p class="ref-text"><strong>Núñez, V.</strong> (s.f.). <em>Inversiones esenciales al emprender que debe tener un negocio.</em> vilmanunez.com</p></li>
+      <li class="ref-item"><span class="ref-num rn-green">7</span><p class="ref-text"><strong>BBVA.</strong> (s.f.). <em>25 entidades que te ayudarán en tu carrera de emprendedor en Colombia.</em> bbva.com/sostenibilidad</p></li>
+      <li class="ref-item"><span class="ref-num rn-purple">8</span><p class="ref-text"><strong>Ruiz González, J. D. J.</strong> (2023). <em>Síntesis de Emprendimiento I — Corte 3.</em> Universidad ECCI, Dirección de Virtualidad. Versión 5.0.</p></li>
+      <li class="ref-item"><span class="ref-num rn-purple">9</span><p class="ref-text"><strong>Aprender a aprender.</strong> (2023, 18 de marzo). <em>Identifica oportunidades de negocio y apuesta por la idea correcta</em> [Video]. YouTube.</p></li>
+    </ul>
+  </div>
+</section>
+
+</div><!-- slides-wrapper -->
+
+<div class="slide-counter" id="slideCounter">1 / 14</div>
+<div class="section-label sl-c2" id="sectionLabel">Corte 2</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  // corte boundaries: 0-6 = C2, 7-13 = C3
+  const isC3 = (i) => i >= 7;
+
+  const dotsEl = document.getElementById('navDots');
+  for(let i=0;i<total;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'') + (isC3(i)?' corte3':'');
+    d.addEventListener('click', ()=>goTo(i));
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(idx){
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(()=>slides[current].classList.remove('exit'), 600);
+    current = ((idx % total) + total) % total;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active', i===current));
+    document.getElementById('slideCounter').textContent = (current+1)+' / '+total;
+    const lbl = document.getElementById('sectionLabel');
+    if(isC3(current)){
+      lbl.className='section-label sl-c3';
+      lbl.textContent='Corte 3 — Proyecto de Vida';
+    } else {
+      lbl.className='section-label sl-c2';
+      lbl.textContent='Corte 2 — Nutri-Bio';
+    }
+  }
+
+  document.getElementById('nextBtn').addEventListener('click',()=>goTo(current+1));
+  document.getElementById('prevBtn').addEventListener('click',()=>goTo(current-1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') goTo(current+1);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') goTo(current-1);
+  });
+  let tx=0;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
+  document.addEventListener('touchend',e=>{
+    const d=tx-e.changedTouches[0].clientX;
+    if(Math.abs(d)>50) d>0?goTo(current+1):goTo(current-1);
+  });
+</script>
+</body>
+</html>
